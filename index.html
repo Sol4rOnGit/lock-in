@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Dashboard // StarDance & TMUA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0b0f19',
+                        panelBg: '#111827',
+                        accentPurp: '#8b5cf6',
+                        accentCyan: '#06b6d4',
+                        accentGreen: '#10b981',
+                        accentRed: '#ef4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for developer aesthetics */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-100 font-sans min-h-screen flex flex-col antialiased selection:bg-accentPurp selection:text-white">
+
+    <header class="border-b border-gray-800 bg-panelBg/50 backdrop-blur px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="h-3 w-3 rounded-full bg-accentPurp animate-pulse"></div>
+            <h1 class="text-sm font-mono tracking-widest text-gray-400 uppercase"> Dev.Dashboard</h1>
+        </div>
+        <div class="text-xs font-mono text-gray-500" id="current-date-display">-- / -- / ----</div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="space-y-6 md:col-span-1">
+            
+            <div class="bg-panelBg border border-gray-800 rounded-xl p-5 shadow-xl">
+                <h2 class="text-xs font-mono text-gray-400 uppercase tracking-wider mb-4 flex justify-between items-center">
+                    <span>⏱️ StarDance Timer</span>
+                    <span class="text-accentCyan" id="timer-status">Idle</span>
+                </h2>
+                <div class="text-center my-6">
+                    <span id="timer-display" class="text-4xl font-mono font-bold tracking-tight text-white">00:00:00</span>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 bg-accentPurp hover:bg-purple-600 transition text-white font-mono text-xs uppercase py-3 rounded-lg font-bold tracking-wider">
+                        Start Session
+                    </button>
+                    <button id="timer-reset-btn" onclick="resetTimer()" class="bg-gray-800 hover:bg-gray-700 transition text-gray-400 font-mono text-xs uppercase px-4 rounded-lg">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-panelBg border border-gray-800 rounded-xl p-5 shadow-xl space-y-4">
+                <h2 class="text-xs font-mono text-gray-400 uppercase tracking-wider">📊 Engine Telemetry</h2>
+                
+                <div class="border-t border-gray-800/60 pt-3">
+                    <div class="flex justify-between text-xs font-mono text-gray-400 mb-1">
+                        <span>StarDance Total:</span>
+                        <span id="total-hours" class="text-accentCyan font-bold">0.00 hrs</span>
+                    </div>
+                    <div class="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                        <div id="hours-progress-bar" class="bg-accentCyan h-1.5 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500 font-mono mt-1">Target Anchor: August 1st Framework 12 Run</p>
+                </div>
+
+                <div class="border-t border-gray-800/60 pt-3">
+                    <span class="text-xs font-mono text-gray-400 block mb-2">TMUA Shield Tracker (Mon-Thu):</span>
+                    <div class="grid grid-cols-4 gap-2 text-center text-xs font-mono">
+                        <button id="shield-M" onclick="toggleShieldDay('Monday')" class="bg-gray-900 border border-gray-800 rounded py-2 transition hover:border-gray-700">M</button>
+                        <button id="shield-T" onclick="toggleShieldDay('Tuesday')" class="bg-gray-900 border border-gray-800 rounded py-2 transition hover:border-gray-700">T</button>
+                        <button id="shield-W" onclick="toggleShieldDay('Wednesday')" class="bg-gray-900 border border-gray-800 rounded py-2 transition hover:border-gray-700">W</button>
+                        <button id="shield-Th" onclick="toggleShieldDay('Thursday')" class="bg-gray-900 border border-gray-800 rounded py-2 transition hover:border-gray-700">Th</button>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-800/60 pt-3 flex items-center justify-between">
+                    <span class="text-[10px] font-mono text-gray-500">Manual hour injection:</span>
+                    <button onclick="injectHours()" class="text-[10px] font-mono text-accentPurp hover:underline">Add 1hr</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            
+            <div class="flex bg-panelBg/40 border border-gray-800 p-1.5 rounded-xl space-x-1 overflow-x-auto text-xs font-mono">
+                <button onclick="renderDashboard('Monday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Monday">Mon</button>
+                <button onclick="renderDashboard('Tuesday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Tuesday">Tue</button>
+                <button onclick="renderDashboard('Wednesday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Wednesday">Wed</button>
+                <button onclick="renderDashboard('Thursday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Thursday">Thu</button>
+                <button onclick="renderDashboard('Friday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Friday">Fri</button>
+                <button onclick="renderDashboard('Saturday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Saturday">Sat</button>
+                <button onclick="renderDashboard('Sunday')" class="day-tab px-3 py-1.5 rounded-lg transition-all text-gray-400" id="tab-Sunday">Sun</button>
+            </div>
+
+            <div id="routine-card" class="bg-panelBg border border-gray-800 rounded-xl p-6 shadow-xl space-y-6 transition-all duration-300">
+                
+                <div class="border-b border-gray-800 pb-4">
+                    <span id="routine-day-badge" class="text-xs font-mono px-2.5 py-1 rounded bg-accentPurp/10 text-accentPurp font-bold uppercase tracking-wider"></span>
+                    <h2 id="routine-title" class="text-2xl font-bold tracking-tight mt-3 text-white"></h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="focus-nodes-container">
+                    </div>
+
+                <div class="space-y-3">
+                    <h3 class="text-xs font-mono text-gray-400 uppercase tracking-wider">Execution Pipeline</h3>
+                    <div id="checklist-container" class="space-y-2">
+                        </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data Matrix Layer
+        const scheduleMatrix = {
+            "Monday": {
+                "title": "The Core Grind",
+                "primary": { "name": "Star Dance Project", "target": "2–5 hours (Utilise school frees)" },
+                "secondary": { "name": "TMUA Micro-dose", "target": "20 minutes (2–3 puzzle questions)" },
+                "checklist": [
+                    "Crush 2–3 TMUA shortcut questions immediately upon getting home.",
+                    "Dive straight into building the Hack Club project to clock those hours."
+                ]
+            },
+            "Tuesday": {
+                "title": "The Core Grind",
+                "primary": { "name": "Star Dance Project", "target": "2–5 hours (Utilise school frees)" },
+                "secondary": { "name": "TMUA Micro-dose", "target": "20 minutes (2–3 puzzle questions)" },
+                "checklist": [
+                    "Crush 2–3 TMUA shortcut questions immediately upon getting home.",
+                    "Dive straight into building the Hack Club project to clock those hours."
+                ]
+            },
+            "Wednesday": {
+                "title": "The Long Home Sprint",
+                "primary": { "name": "Star Dance Project", "target": "Extended home coding session" },
+                "secondary": { "name": "TMUA Micro-dose", "target": "20 minutes" },
+                "checklist": [
+                    "Get the 20-minute TMUA puzzle out of the way first.",
+                    "Exploit the longer day at home to map out and execute complex features."
+                ]
+            },
+            "Thursday": {
+                "title": "The Core Grind",
+                "primary": { "name": "Star Dance Project", "target": "2–5 hours (Utilise school frees)" },
+                "secondary": { "name": "TMUA Micro-dose", "target": "20 minutes (2–3 puzzle questions)" },
+                "checklist": [
+                    "Crush 2–3 TMUA shortcut questions immediately upon getting home.",
+                    "Dive straight into building the Hack Club project to clock those hours."
+                ]
+            },
+            "Friday": {
+                "title": "The Freedom / Punishment Shield",
+                "primary": null, 
+                "secondary": null,
+                "checklist": [] // Determined contextually via State Engine
+            },
+            "Saturday": {
+                "title": "The Heavy Feature Delivery",
+                "primary": { "name": "Star Dance Marathon", "target": "9 hours" },
+                "secondary": { "name": "Weekly Tech YouTube Video", "target": "Record, edit & schedule" },
+                "checklist": [
+                    "Break the 9 hours of coding into distinct blocks (e.g., three 3-hour sprints).",
+                    "Record, edit, and schedule the weekly tech YouTube video during coding brain breaks."
+                ]
+            },
+            "Sunday": {
+                "title": "The Recovery & Buffer",
+                "primary": { "name": "Slow Ease-in & Admin", "target": "Afternoon/Evening light block" },
+                "secondary": { "name": "Absolute Rest", "target": "Morning (Sleep, run/walk, sunlight)" },
+                "checklist": [
+                    "Handle tomorrow's UCAS draft baseline or any inevitable school admin.",
+                    "Open up the desktop and slowly chip away at some light Star Dance tasks to set up Monday."
+                ]
+            }
+        };
+
+        const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        
+        // App State Engine
+        let currentState = {
+            activeViewDay: "",
+            shieldTracker: { "Monday": false, "Tuesday": false, "Wednesday": false, "Thursday": false },
+            totalCodedSeconds: 0,
+            checklistStates: {} // Formatted as 'Day-Index': boolean
+        };
+
+        // Running Timer variables
+        let timerInterval = null;
+        let timerSecondsRun = 0;
+        let isTimerRunning = false;
+
+        // Initialization Pipeline
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            
+            // Establish systemic real-time calendar positioning
+            const todayDate = new Date();
+            const actualDayName = daysOfWeek[todayDate.getDay()];
+            currentState.activeViewDay = actualDayName;
+
+            // Formatted clock readout
+            document.getElementById('current-date-display').innerText = todayDate.toLocaleDateString('en-GB', {
+                weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            });
+
+            renderDashboard(currentState.activeViewDay);
+            updateTelemetryUI();
+        });
+
+        // LocalStorage Hydration Methods
+        function loadStateFromStorage() {
+            if(localStorage.getItem('dev_dashboard_state')) {
+                const loaded = JSON.parse(localStorage.getItem('dev_dashboard_state'));
+                // Protect backward compatibility if updates happen
+                currentState.shieldTracker = loaded.shieldTracker || currentState.shieldTracker;
+                currentState.totalCodedSeconds = loaded.totalCodedSeconds || 0;
+                currentState.checklistStates = loaded.checklistStates || {};
+            } else {
+                saveStateToStorage();
+            }
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem('dev_dashboard_state', JSON.stringify(currentState));
+        }
+
+        // Dashboard Core Renderer Engine
+        function renderDashboard(dayName) {
+            currentState.activeViewDay = dayName;
+            
+            // Highlight active navigation indicator state
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('bg-accentPurp', 'text-white', 'border-accentPurp');
+                tab.classList.add('text-gray-400');
+            });
+            const activeTab = document.getElementById(`tab-${dayName}`);
+            if(activeTab) {
+                activeTab.classList.remove('text-gray-400');
+                activeTab.classList.add('bg-accentPurp', 'text-white');
+            }
+
+            const data = scheduleMatrix[dayName];
+            const container = document.getElementById('focus-nodes-container');
+            const checklistContainer = document.getElementById('checklist-container');
+            
+            // Hydrate base metadata
+            document.getElementById('routine-day-badge').innerText = dayName;
+            document.getElementById('routine-title').innerText = data.title;
+            
+            container.innerHTML = '';
+            checklistContainer.innerHTML = '';
+
+            // Condition Check: Is it Friday? Handle Friction Rule / Punishment Shield evaluation
+            if (dayName === "Friday") {
+                const shieldPassed = Object.values(currentState.shieldTracker).every(status => status === true);
+                
+                if (shieldPassed) {
+                    // Shield Clean Execution -> Maximum Reward Flow
+                    document.getElementById('routine-day-badge').className = "text-xs font-mono px-2.5 py-1 rounded bg-accentGreen/10 text-accentGreen font-bold uppercase tracking-wider";
+                    container.innerHTML = `
+                        <div class="col-span-2 border border-accentGreen/30 bg-accentGreen/5 rounded-xl p-4">
+                            <span class="text-xs font-mono text-accentGreen block mb-1">🛡️ SHIELD DEPLOYED</span>
+                            <h4 class="text-lg font-bold text-white">Pure Rest & Organic Flow</h4>
+                            <p class="text-xs text-gray-400 mt-1">Zero strain. Zero pressure. Full compliance verified across previous milestones.</p>
+                        </div>
+                    `;
+                    
+                    const pureChecks = [
+                        "Audit: Did you do your TMUA on Mon, Tue, Wed, and Thurs? -> YES (Verified)",
+                        "The day is entirely yours: Relax, spend high-quality uninterrupted time with your girlfriend, play games, or hack on fun side tasks purely for clean code dopamine."
+                    ];
+                    renderChecklistMarkup(pureChecks, dayName);
+                } else {
+                    // Shield Broken -> Catch-up Punishment Protocol enforced
+                    document.getElementById('routine-day-badge').className = "text-xs font-mono px-2.5 py-1 rounded bg-accentRed/10 text-accentRed font-bold uppercase tracking-wider";
+                    container.innerHTML = `
+                        <div class="col-span-2 border border-accentRed/30 bg-accentRed/5 rounded-xl p-4">
+                            <span class="text-xs font-mono text-accentRed block mb-1">⚠️ SHIELD DOWN</span>
+                            <h4 class="text-lg font-bold text-white">Punishment Block In Effect</h4>
+                            <p class="text-xs text-gray-400 mt-1">Micro-dose sequence breached earlier in the week. Context tracking active.</p>
+                        </div>
+                    `;
+                    
+                    const catchupChecks = [
+                        "Audit: Did you do your TMUA on Mon, Tue, Wed, and Thurs? -> NO (Breached)",
+                        "Open a formal past paper resource now and execute all missed TMUA sessions back-to-back before you dare trace an execution path anywhere else."
+                    ];
+                    renderChecklistMarkup(catchupChecks, dayName);
+                }
+            } else {
+                // Standard UI Node Generation (Mon, Tue, Wed, Thu, Sat, Sun)
+                document.getElementById('routine-day-badge').className = "text-xs font-mono px-2.5 py-1 rounded bg-accentPurp/10 text-accentPurp font-bold uppercase tracking-wider";
+                
+                if (data.primary) {
+                    container.innerHTML += createFocusCardMarkup("Primary", data.primary.name, data.primary.target, 'border-accentPurp/30');
+                }
+                if (data.secondary) {
+                    container.innerHTML += createFocusCardMarkup("Secondary", data.secondary.name, data.secondary.target, 'border-gray-800');
+                }
+                
+                renderChecklistMarkup(data.checklist, dayName);
+            }
+        }
+
+        function createFocusCardMarkup(type, name, target, borderStyle) {
+            return `
+                <div class="border ${borderStyle} bg-gray-900/40 rounded-xl p-4">
+                    <span class="text-[10px] font-mono text-gray-500 uppercase block tracking-wider">${type} Objective</span>
+                    <h4 class="text-base font-bold text-white mt-1">${name}</h4>
+                    <p class="text-xs font-mono text-accentCyan mt-2">${target}</p>
+                </div>
+            `;
+        }
+
+        function renderChecklistMarkup(itemsArray, dayName) {
+            const container = document.getElementById('checklist-container');
+            itemsArray.forEach((itemText, idx) => {
+                const key = `${dayName}-${idx}`;
+                const isChecked = currentState.checklistStates[key] || false;
+                
+                const itemHTML = `
+                    <label class="flex items-start space-x-3 p-3 rounded-lg bg-gray-900/60 border border-gray-800/80 cursor-pointer select-none transition hover:bg-gray-900">
+                        <input type="checkbox" onchange="toggleChecklist('${key}')" ${isChecked ? 'checked' : ''} 
+                               class="mt-1 h-4 w-4 rounded border-gray-700 bg-gray-800 text-accentPurp focus:ring-accentPurp focus:ring-offset-gray-900">
+                        <span class="text-xs text-gray-300 leading-relaxed ${isChecked ? 'line-through text-gray-500' : ''}">${itemText}</span>
+                    </label>
+                `;
+                container.innerHTML += itemHTML;
+            });
+        }
+
+        function toggleChecklist(storageKey) {
+            currentState.checklistStates[storageKey] = !currentState.checklistStates[storageKey];
+            saveStateToStorage();
+            // Partial re-render preserves structural animations
+            renderDashboard(currentState.activeViewDay);
+        }
+
+        // TMUA Multi-day Binary Checkbox Tracking
+        function toggleShieldDay(day) {
+            currentState.shieldTracker[day] = !currentState.shieldTracker[day];
+            saveStateToStorage();
+            updateTelemetryUI();
+            
+            // Real-time recalculation if currently looking at Friday parameters
+            if(currentState.activeViewDay === "Friday") {
+                renderDashboard("Friday");
+            }
+        }
+
+        // Live Operational Telemetry Controls
+        function updateTelemetryUI() {
+            // Rehydrate TMUA shield status visuals
+            for (const day in currentState.shieldTracker) {
+                const btn = document.getElementById(`shield-${day.substring(0, 2 === 'Th' ? 2 : 1)}` || `shield-${day[0]}`);
+                // Simple selector maps
+                let targetedID = "shield-M";
+                if(day === "Tuesday") targetedID = "shield-T";
+                if(day === "Wednesday") targetedID = "shield-W";
+                if(day === "Thursday") targetedID = "shield-Th";
+
+                const targetElement = document.getElementById(targetedID);
+                if(currentState.shieldTracker[day]) {
+                    targetElement.className = "bg-accentGreen/10 border border-accentGreen/40 rounded py-2 transition font-bold text-accentGreen";
+                } else {
+                    targetElement.className = "bg-gray-900 border border-gray-800 rounded py-2 transition text-gray-500";
+                }
+            }
+
+            // Convert and project cumulative hours variables
+            const hours = currentState.totalCodedSeconds / 3600;
+            document.getElementById('total-hours').innerText = `${hours.toFixed(2)} hrs`;
+            
+            // Dynamic progression calculations for Hack Club Target goals (e.g. baseline visual mapping to 100 hrs arbitrary mark)
+            const targetVisualCap = 100; 
+            const dynamicPercentage = Math.min((hours / targetVisualCap) * 100, 100);
+            document.getElementById('hours-progress-bar').style.width = `${dynamicPercentage}%`;
+        }
+
+        // Chronograph Component (Session Timer)
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            const statusIndicator = document.getElementById('timer-status');
+            
+            if(!isTimerRunning) {
+                // Fire Sequence Engine Engagement
+                isTimerRunning = true;
+                statusIndicator.innerText = "Tracking";
+                statusIndicator.className = "text-accentGreen animate-pulse";
+                btn.innerText = "Pause Tracking Session";
+                btn.className = "flex-1 bg-accentRed hover:bg-red-600 transition text-white font-mono text-xs uppercase py-3 rounded-lg font-bold tracking-wider";
+                
+                timerInterval = setInterval(() => {
+                    timerSecondsRun++;
+                    document.getElementById('timer-display').innerText = formatSecondsToClock(timerSecondsRun);
+                }, 1000);
+            } else {
+                // Break Cycle / Intermission Storage Phase
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                statusIndicator.innerText = "Paused";
+                statusIndicator.className = "text-accentPurp";
+                btn.innerText = "Resume Tracking Session";
+                btn.className = "flex-1 bg-accentPurp hover:bg-purple-600 transition text-white font-mono text-xs uppercase py-3 rounded-lg font-bold tracking-wider";
+                
+                // Commit cached runtime block to localized database
+                currentState.totalCodedSeconds += timerSecondsRun;
+                timerSecondsRun = 0; // Wipe track clean
+                
+                saveStateToStorage();
+                updateTelemetryUI();
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSecondsRun = 0;
+            
+            document.getElementById('timer-display').innerText = "00:00:00";
+            document.getElementById('timer-status').innerText = "Idle";
+            document.getElementById('timer-status').className = "text-accentCyan";
+            
+            const toggleBtn = document.getElementById('timer-toggle-btn');
+            toggleBtn.innerText = "Start Session";
+            toggleBtn.className = "flex-1 bg-accentPurp hover:bg-purple-600 transition text-white font-mono text-xs uppercase py-3 rounded-lg font-bold tracking-wider";
+        }
+
+        function formatSecondsToClock(totalSecs) {
+            const hrs = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+            const mins = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+            const secs = (totalSecs % 60).toString().padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        // Developer Tooling Injection Helper
+        function injectHours() {
+            currentState.totalCodedSeconds += 3600; // Append exact 1-hour unit
+            saveStateToStorage();
+            updateTelemetryUI();
+        }
+    </script>
+</body>
+</html>
